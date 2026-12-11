@@ -191,29 +191,9 @@
     <div class="row mt-4">
         <div class="col-md-6 mb-3">
             <div class="card shadow-sm h-100">
-                <div class="card-header"><h5 class="mb-0"><i class="bi bi-pie-chart me-2"></i>Despesas do Mês por Categoria</h5></div>
-                <div class="card-body" style="min-height: 350px;">
-                    <canvas id="despesasMesChart"></canvas>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-6 mb-3">
-            <div class="card shadow-sm h-100">
                 <div class="card-header"><h5 class="mb-0"><i class="bi bi-pie-chart-fill me-2"></i>Despesas do Ano por Categoria</h5></div>
                 <div class="card-body" style="min-height: 350px;">
                     <canvas id="despesasAnoChart"></canvas>
-                </div>
-            </div>
-        </div>
-    </div>
-    
-    <!-- NOVOS GRÁFICOS -->
-    <div class="row mt-4">
-        <div class="col-md-6 mb-3">
-            <div class="card shadow-sm h-100">
-                <div class="card-header"><h5 class="mb-0"><i class="bi bi-trophy me-2"></i>Top 5 Maiores Despesas do Mês</h5></div>
-                <div class="card-body" style="min-height: 350px;">
-                    <canvas id="top5DespesasChart"></canvas>
                 </div>
             </div>
         </div>
@@ -424,41 +404,7 @@
             return `${label}: ${valorFormatado} (${percentage}%)`;
         };
 
-        // 1. Gráfico Pizza Mensal
-        const ctxMes = document.getElementById('despesasMesChart');
-        if (ctxMes) {
-            const labelsPieMes = JSON.parse('{{ labels_pie_mes_json|safe }}');
-            const dadosPieMes = JSON.parse('{{ dados_pie_mes_json|safe }}');
-
-            new Chart(ctxMes, {
-                type: 'pie',
-                data: {
-                    labels: labelsPieMes,
-                    datasets: [{
-                        label: 'Despesas do Mês',
-                        data: dadosPieMes,
-                        backgroundColor: pieColors,
-                        hoverOffset: 4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'top',
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: pieTooltipCallback
-                            }
-                        }
-                    }
-                }
-            });
-        }
-
-        // 2. Gráfico Pizza Anual
+        // Gráfico Pizza Anual de Despesas por Categoria
         const ctxAno = document.getElementById('despesasAnoChart');
         if (ctxAno) {
             const labelsPieAno = JSON.parse('{{ labels_pie_ano_json|safe }}');
@@ -493,57 +439,7 @@
         }
         // --- FIM: NOVOS SCRIPTS ---
         
-        // === NOVOS GRÁFICOS ADICIONAIS ===
-        
-        // 3. Top 5 Maiores Despesas
-        const ctxTop5 = document.getElementById('top5DespesasChart');
-        if (ctxTop5) {
-            const labelsTop5 = JSON.parse('{{ labels_top5_json|safe }}');
-            const valoresTop5 = JSON.parse('{{ valores_top5_json|safe }}');
-            
-            new Chart(ctxTop5, {
-                type: 'bar',
-                data: {
-                    labels: labelsTop5,
-                    datasets: [{
-                        label: 'Valor',
-                        data: valoresTop5,
-                        backgroundColor: 'rgba(220, 53, 69, 0.7)',
-                        borderColor: 'rgba(220, 53, 69, 1)',
-                        borderWidth: 1
-                    }]
-                },
-                options: {
-                    indexAxis: 'y',
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        x: {
-                            beginAtZero: true,
-                            ticks: {
-                                callback: function(value) {
-                                    return 'R$ ' + value.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
-                                }
-                            }
-                        }
-                    },
-                    plugins: {
-                        legend: {
-                            display: false
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    return 'R$ ' + context.parsed.x.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                                }
-                            }
-                        }
-                    }
-                }
-            });
-        }
-        
-        // 4. Evolução do Balanço
+        // Evolução do Balanço
         const ctxBalanco = document.getElementById('balanco6MesesChart');
         if (ctxBalanco) {
             const labelsBalanco = JSON.parse('{{ labels_balanco_json|safe }}');

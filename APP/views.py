@@ -140,20 +140,7 @@ def dashboard(request):
         dados_despesas.append(float(despesas_do_mes))
     labels_grafico.reverse(); dados_receitas.reverse(); dados_despesas.reverse()
 
-    # --- INÍCIO: NOVOS CÁLCULOS PARA GRÁFICOS PIZZA ---
-
-    # 1. Gráfico Pizza Mensal
-    despesas_mes_categoria = despesas_mes_atual.values('categoria__nome') \
-        .annotate(total=Sum('valor')) \
-        .order_by('-total')
-    
-    labels_pie_mes = []
-    dados_pie_mes = []
-    for item in despesas_mes_categoria:
-        labels_pie_mes.append(item['categoria__nome'] or 'Sem Categoria')
-        dados_pie_mes.append(float(item['total']))
-
-    # 2. Gráfico Pizza Anual
+    # Gráfico Pizza Anual de Despesas por Categoria
     despesas_ano_categoria = Despesa.objects.filter(usuario=request.user, data__year=hoje.year) \
         .values('categoria__nome') \
         .annotate(total=Sum('valor')) \
@@ -165,16 +152,7 @@ def dashboard(request):
         labels_pie_ano.append(item['categoria__nome'] or 'Sem Categoria')
         dados_pie_ano.append(float(item['total']))
 
-    # --- FIM: NOVOS CÁLCULOS ---
-
-    # === NOVOS GRÁFICOS ADICIONAIS ===
-    
-    # 3. Top 5 Maiores Despesas do Mês
-    top5_despesas = despesas_mes_atual.order_by('-valor')[:5]
-    labels_top5 = [d.descricao[:30] for d in top5_despesas]
-    valores_top5 = [float(d.valor) for d in top5_despesas]
-    
-    # 4. Comparação Mês Atual vs Anterior
+    # Comparação Mês Atual vs Anterior
     mes_anterior = hoje.month - 1 if hoje.month > 1 else 12
     ano_mes_anterior = hoje.year if hoje.month > 1 else hoje.year - 1
     
@@ -309,8 +287,6 @@ def dashboard(request):
         'dados_despesas': json.dumps(dados_despesas), 'admin_data': admin_data,
 
         # --- NOVAS VARIÁVEIS ADICIONADAS AO CONTEXTO ---
-        'labels_pie_mes_json': json.dumps(labels_pie_mes),
-        'dados_pie_mes_json': json.dumps(dados_pie_mes),
         'labels_pie_ano_json': json.dumps(labels_pie_ano),
         'dados_pie_ano_json': json.dumps(dados_pie_ano),
         
@@ -321,8 +297,6 @@ def dashboard(request):
         'tema_escuro': preferencias.tema_escuro,
         
         # NOVOS GRÁFICOS
-        'labels_top5_json': json.dumps(labels_top5),
-        'valores_top5_json': json.dumps(valores_top5),
         'receitas_mes_anterior': receitas_mes_anterior,
         'despesas_mes_anterior': despesas_mes_anterior,
         'balanco_mes_anterior': balanco_mes_anterior,
