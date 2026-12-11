@@ -114,8 +114,7 @@ ELC_Contabil/
 │   └── views.py                # Views web e geração de relatórios
 ├── ELC_Contabil/               # Configurações do projeto Django (settings, urls, wsgi)
 ├── manage.py
-├── requirements.txt
-└── SUGESTOES_MELHORIAS.md      # Histórico e ideias de evolução
+└── requirements.txt
 ```
 
 ---
