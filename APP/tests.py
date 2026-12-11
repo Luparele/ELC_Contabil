@@ -90,3 +90,19 @@ class AtalhosDashboardTests(TestCase):
         pendentes = resp_dash.context['atalhos_pendentes']
         self.assertNotIn(self.cat_receita, pendentes)
         self.assertIn(self.cat_despesa, pendentes)
+
+    def test_termometro_teto_mei_por_ano(self):
+        Receita.objects.create(
+            usuario=self.user,
+            descricao='Servico',
+            valor=Decimal('40500.00'),
+            data=datetime.date.today(),
+            categoria=self.cat_receita,
+        )
+        resp = self.client.get(reverse('dashboard'))
+        self.assertEqual(resp.status_code, 200)
+        ano = datetime.date.today().year
+        esperado = Decimal('140000.00') if ano >= 2028 else (Decimal('110000.00') if ano == 2027 else Decimal('81000.00'))
+        self.assertEqual(resp.context['teto_mei'], esperado)
+        self.assertEqual(resp.context['restante_teto_mei'], esperado - Decimal('40500.00'))
+        self.assertFalse(resp.context['excedeu_teto_mei'])

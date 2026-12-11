@@ -40,6 +40,27 @@ def dashboard(request):
     faturamento_anual = Receita.objects.filter(usuario=request.user, data__year=ano_corrente).aggregate(Sum('valor'))['valor__sum'] or 0
     faturamento_ano_anterior = Receita.objects.filter(usuario=request.user, data__year=ano_anterior).aggregate(Sum('valor'))['valor__sum'] or 0
 
+    # Termômetro do Teto Anual do MEI (2026: 81k, 2027: 110k, 2028+: 140k)
+    if ano_corrente >= 2028:
+        teto_mei = Decimal('140000.00')
+    elif ano_corrente == 2027:
+        teto_mei = Decimal('110000.00')
+    else:
+        teto_mei = Decimal('81000.00')
+
+    faturamento_anual_dec = Decimal(str(faturamento_anual))
+    percentual_teto_mei = float((faturamento_anual_dec / teto_mei) * 100) if teto_mei > 0 else 0.0
+    percentual_teto_mei_css = f"{min(percentual_teto_mei, 100.0):.1f}"
+    excedeu_teto_mei = faturamento_anual_dec > teto_mei
+    restante_teto_mei = max(teto_mei - faturamento_anual_dec, Decimal('0.00'))
+    excesso_teto_mei = max(faturamento_anual_dec - teto_mei, Decimal('0.00'))
+    if percentual_teto_mei >= 95:
+        cor_teto_mei = 'bg-danger'
+    elif percentual_teto_mei >= 80:
+        cor_teto_mei = 'bg-warning text-dark'
+    else:
+        cor_teto_mei = 'bg-success'
+
     alerta_ano_anterior = False
     if hoje.year > ano_anterior and faturamento_ano_anterior > 0:
         # CORREÇÃO: Tentar obter o perfil, mas não falhar se não existir
@@ -276,6 +297,13 @@ def dashboard(request):
 
     context = {
         'total_receitas': total_receitas, 'total_despesas': total_despesas, 'balanco': balanco,
+        'teto_mei': teto_mei,
+        'percentual_teto_mei': percentual_teto_mei,
+        'percentual_teto_mei_css': percentual_teto_mei_css,
+        'restante_teto_mei': restante_teto_mei,
+        'excedeu_teto_mei': excedeu_teto_mei,
+        'excesso_teto_mei': excesso_teto_mei,
+        'cor_teto_mei': cor_teto_mei,
         'atalhos_pendentes': atalhos_pendentes,
         'categorias_receita_rapida': categorias_receita_rapida,
         'categorias_despesa_rapida': categorias_despesa_rapida,
