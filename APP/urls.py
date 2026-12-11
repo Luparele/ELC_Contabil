@@ -33,6 +33,7 @@ urlpatterns = [
 
     path('declaracao/confirmar/<int:ano>/', views.confirmar_declaracao, name='confirmar_declaracao'),
     path('toggle-tema/', views.toggle_tema, name='toggle_tema'),
+    path('backup/download/', views.baixar_backup_zip, name='baixar_backup_zip'),
     
     # URLs de Fornecedores
     path('fornecedores/', views.lista_fornecedores, name='lista_fornecedores'),

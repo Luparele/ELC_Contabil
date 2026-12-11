@@ -14,8 +14,12 @@ from django.db.models import Sum, Q
 import json
 import calendar
 import requests
-from django.http import HttpResponse, JsonResponse
+from django.http import FileResponse, HttpResponse, HttpResponseForbidden, JsonResponse
+from django.conf import settings
 import csv
+import os
+import tempfile
+import zipfile
 from django.core.paginator import Paginator, PageNotAnInteger, EmptyPage
 
 # --- NOVAS IMPORTAÇÕES CORRIGIDAS ---
@@ -406,6 +410,44 @@ def lancamento_rapido(request):
     label = 'Receita' if tipo == 'R' else 'Despesa'
     messages.success(request, f'{label} "{descricao}" lançada com sucesso!')
     return redirect('dashboard')
+
+@login_required
+def baixar_backup_zip(request):
+    """Gera e envia o backup completo do projeto em .zip apenas para superusuários."""
+    if not request.user.is_superuser:
+        return HttpResponseForbidden('Acesso restrito a superusuários.')
+
+    base_dir = os.path.abspath(settings.BASE_DIR)
+    ignore_dirs = {'venv', '.venv', 'env', 'ENV', '.git', '__pycache__', 'node_modules', '.pytest_cache'}
+    ignore_exts = ('.pyc', '.pyo', '.tmp', '.bak', '.log')
+
+    tmp = tempfile.SpooledTemporaryFile(max_size=10 * 1024 * 1024)
+    with zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as zf:
+        for root, dirs, files in os.walk(base_dir):
+            dirs[:] = [d for d in dirs if d not in ignore_dirs]
+            for filename in files:
+                lower_name = filename.lower()
+                if lower_name.endswith(ignore_exts):
+                    continue
+                if lower_name.startswith('backup') and lower_name.endswith('.zip'):
+                    continue
+                full_path = os.path.join(root, filename)
+                rel_path = os.path.relpath(full_path, base_dir)
+                arcname = os.path.join('ELC_Contabil', rel_path)
+                try:
+                    zf.write(full_path, arcname)
+                except OSError:
+                    continue
+
+    tmp.seek(0)
+    timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M')
+    return FileResponse(
+        tmp,
+        as_attachment=True,
+        filename=f'backup_ELC_Contabil_{timestamp}.zip',
+        content_type='application/zip',
+    )
+
 
 @login_required
 def confirmar_declaracao(request, ano):

@@ -472,6 +472,10 @@
                           <li><hr class="dropdown-divider"></li>
                           <li><a class="dropdown-item" href="{% url 'admin:index' %}" target="_blank" rel="noopener noreferrer"><i class="bi bi-shield-lock"></i> Admin Django</a></li>
                           {% endif %}
+                          {% if user.is_superuser %}
+                          {% if not user.is_staff %}<li><hr class="dropdown-divider"></li>{% endif %}
+                          <li><a class="dropdown-item" href="{% url 'baixar_backup_zip' %}"><i class="bi bi-file-earmark-zip"></i> Baixar Backup (.zip)</a></li>
+                          {% endif %}
                         </ul>
                     </li>
                 </ul>

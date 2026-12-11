@@ -1,4 +1,6 @@
 import datetime
+import io
+import zipfile
 from decimal import Decimal
 from django.contrib.auth.models import User
 from django.test import TestCase
@@ -135,3 +137,20 @@ class AtalhosDashboardTests(TestCase):
         )
         resp2 = self.client.get(reverse('dashboard'))
         self.assertEqual(resp2.context['esquecidos_mes_anterior'], [])
+
+    def test_backup_zip_apenas_superuser(self):
+        # Usuário comum recebe 403
+        resp_user = self.client.get(reverse('baixar_backup_zip'))
+        self.assertEqual(resp_user.status_code, 403)
+
+        # Superusuário recebe .zip válido sem venv
+        admin = User.objects.create_superuser(username='admin', email='a@a.com', password='secret')
+        self.client.force_login(admin)
+        resp_admin = self.client.get(reverse('baixar_backup_zip'))
+        self.assertEqual(resp_admin.status_code, 200)
+        self.assertIn('attachment; filename="backup_ELC_Contabil_', resp_admin['Content-Disposition'])
+        content = b''.join(resp_admin.streaming_content)
+        with zipfile.ZipFile(io.BytesIO(content)) as zf:
+            names = zf.namelist()
+            self.assertTrue(any(name.endswith('manage.py') for name in names))
+            self.assertFalse(any('/venv/' in name or '\\venv\\' in name for name in names))
