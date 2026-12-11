@@ -24,7 +24,7 @@
         <hr>
         
         <!-- Formulário de Filtros (sem alterações) -->
-        <form method="GET" action="{% url 'relatorios' %}" class="mb-4">
+        <form method="GET" action="{% url 'relatorios' %}" class="mb-4" id="form-filtros">
             <div class="row g-3 align-items-end">
                 <div class="col-md-3">
                     <label for="data_inicio" class="form-label">Data de Início</label>
@@ -242,7 +242,7 @@
         const exportPdfBtn = document.getElementById('export-pdf-btn');
         
         if (exportExcelBtn && exportPdfBtn) {
-            const form = document.querySelector('form');
+            const form = document.getElementById('form-filtros');
             function atualizarLinksExportacao() {
                 const params = new URLSearchParams(new FormData(form)).toString();
                 const exportExcelUrl = `{% url 'exportar_excel' %}?${params}`;
