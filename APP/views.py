@@ -285,6 +285,31 @@ def dashboard(request):
         or (cat.tipo == 'D' and cat.id not in despesas_mes_cat_ids)
     ]
 
+    # Lançamentos possivelmente esquecidos no mês anterior (apenas categorias com lembrete)
+    receitas_mes_ant_cat_ids = set(
+        Receita.objects.filter(
+            usuario=request.user,
+            data__year=ano_mes_anterior,
+            data__month=mes_anterior,
+            categoria__isnull=False,
+        ).values_list('categoria_id', flat=True)
+    )
+    despesas_mes_ant_cat_ids = set(
+        Despesa.objects.filter(
+            usuario=request.user,
+            data__year=ano_mes_anterior,
+            data__month=mes_anterior,
+            categoria__isnull=False,
+        ).values_list('categoria_id', flat=True)
+    )
+    esquecidos_mes_anterior = [
+        cat for cat in categorias_lembrete
+        if (cat.tipo == 'R' and cat.id not in receitas_mes_ant_cat_ids)
+        or (cat.tipo == 'D' and cat.id not in despesas_mes_ant_cat_ids)
+    ]
+    mes_anterior_label = f"{mes_anterior:02d}/{ano_mes_anterior}"
+    mes_anterior_chave = f"{ano_mes_anterior}-{mes_anterior:02d}"
+
     categorias_receita_rapida = Categoria.objects.filter(
         tipo='R', ativo=True
     ).filter(Q(usuario=request.user) | Q(usuario__isnull=True)).order_by('nome')
@@ -305,6 +330,9 @@ def dashboard(request):
         'excesso_teto_mei': excesso_teto_mei,
         'cor_teto_mei': cor_teto_mei,
         'atalhos_pendentes': atalhos_pendentes,
+        'esquecidos_mes_anterior': esquecidos_mes_anterior,
+        'mes_anterior_label': mes_anterior_label,
+        'mes_anterior_chave': mes_anterior_chave,
         'categorias_receita_rapida': categorias_receita_rapida,
         'categorias_despesa_rapida': categorias_despesa_rapida,
         'fornecedores_ativos': fornecedores_ativos,

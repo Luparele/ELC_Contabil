@@ -106,3 +106,32 @@ class AtalhosDashboardTests(TestCase):
         self.assertEqual(resp.context['teto_mei'], esperado)
         self.assertEqual(resp.context['restante_teto_mei'], esperado - Decimal('40500.00'))
         self.assertFalse(resp.context['excedeu_teto_mei'])
+
+    def test_alerta_esquecidos_mes_anterior(self):
+        hoje = datetime.date.today()
+        mes_anterior = hoje.replace(day=1) - datetime.timedelta(days=1)
+
+        # Sem lançamentos no mês anterior -> ambas categorias com lembrete aparecem
+        resp = self.client.get(reverse('dashboard'))
+        esquecidos = resp.context['esquecidos_mes_anterior']
+        self.assertIn(self.cat_receita, esquecidos)
+        self.assertIn(self.cat_despesa, esquecidos)
+        self.assertNotIn(self.cat_sem_lembrete, esquecidos)
+
+        # Lançando ambas no mês anterior -> lista fica vazia
+        Receita.objects.create(
+            usuario=self.user,
+            descricao='Mensalidade',
+            valor=Decimal('1000.00'),
+            data=mes_anterior,
+            categoria=self.cat_receita,
+        )
+        Despesa.objects.create(
+            usuario=self.user,
+            descricao='Internet',
+            valor=Decimal('100.00'),
+            data=mes_anterior,
+            categoria=self.cat_despesa,
+        )
+        resp2 = self.client.get(reverse('dashboard'))
+        self.assertEqual(resp2.context['esquecidos_mes_anterior'], [])

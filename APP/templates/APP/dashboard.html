@@ -7,6 +7,34 @@
         <h1 class="h2"><i class="bi bi-speedometer2"></i> Dashboard</h1>
     </div>
 
+    {% if esquecidos_mes_anterior %}
+    <div id="alertaEsquecidosMesAnterior"
+         class="alert alert-danger alert-dismissible fade show d-none shadow-sm mb-3"
+         role="alert">
+        <div class="d-flex align-items-start gap-2">
+            <i class="bi bi-exclamation-octagon-fill fs-5 mt-1"></i>
+            <div class="flex-grow-1">
+                <strong>Possíveis lançamentos esquecidos em {{ mes_anterior_label }}:</strong>
+                {% for cat in esquecidos_mes_anterior %}{{ cat.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}.
+            </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar" id="btnFecharAlertaEsquecidos"></button>
+    </div>
+    <script>
+        (function() {
+            var key = 'elc_alerta_esquecidos_{{ request.user.id }}_{{ mes_anterior_chave }}';
+            var alerta = document.getElementById('alertaEsquecidosMesAnterior');
+            if (!alerta) return;
+            if (localStorage.getItem(key) !== 'dismissed') {
+                alerta.classList.remove('d-none');
+            }
+            alerta.addEventListener('closed.bs.alert', function() {
+                localStorage.setItem(key, 'dismissed');
+            });
+        })();
+    </script>
+    {% endif %}
+
     {% if atalhos_pendentes %}
     <div class="mb-3">
         <h6 class="text-muted mb-2">
