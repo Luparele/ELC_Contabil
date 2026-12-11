@@ -148,7 +148,8 @@ class AtalhosDashboardTests(TestCase):
         self.client.force_login(admin)
         resp_admin = self.client.get(reverse('baixar_backup_zip'))
         self.assertEqual(resp_admin.status_code, 200)
-        self.assertIn('attachment; filename="backup_ELC_Contabil_', resp_admin['Content-Disposition'])
+        expected_date = datetime.date.today().strftime('%d-%m-%Y')
+        self.assertIn(f'attachment; filename="backup_ELC_Contabil_{expected_date}_', resp_admin['Content-Disposition'])
         content = b''.join(resp_admin.streaming_content)
         with zipfile.ZipFile(io.BytesIO(content)) as zf:
             names = zf.namelist()

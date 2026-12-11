@@ -440,7 +440,7 @@ def baixar_backup_zip(request):
                     continue
 
     tmp.seek(0)
-    timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M')
+    timestamp = datetime.datetime.now().strftime('%d-%m-%Y_%H-%M')
     return FileResponse(
         tmp,
         as_attachment=True,
