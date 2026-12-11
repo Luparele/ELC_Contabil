@@ -79,9 +79,16 @@ class ReceitaForm(forms.ModelForm):
 
 
 class CategoriaForm(forms.ModelForm):
+    lembrete_dashboard = forms.TypedChoiceField(
+        label='Deseja que apareça o lembrete no Dashboard?',
+        choices=[(False, 'Não'), (True, 'Sim')],
+        coerce=lambda val: str(val) == 'True',
+        widget=forms.Select(attrs={'class': 'form-select'}),
+    )
+
     class Meta:
         model = Categoria
-        fields = ['nome', 'tipo']
+        fields = ['nome', 'tipo', 'lembrete_dashboard']
         widgets = {
             'nome': forms.TextInput(attrs={'class': 'form-control'}),
             'tipo': forms.Select(attrs={'class': 'form-select'}),

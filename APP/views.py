@@ -7,6 +7,8 @@ from itertools import chain
 from operator import attrgetter
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
+from decimal import Decimal, InvalidOperation
 import datetime
 from django.db.models import Sum, Q
 import json
@@ -263,8 +265,44 @@ def dashboard(request):
             'total_uploads_mb': total_uploads_mb,
         }
 
+    # === LEMBRETES / ATALHOS DE LANÇAMENTO RÁPIDO NO DASHBOARD ===
+    categorias_lembrete = Categoria.objects.filter(
+        lembrete_dashboard=True,
+        ativo=True
+    ).filter(
+        Q(usuario=request.user) | Q(usuario__isnull=True)
+    ).order_by('tipo', 'nome')
+
+    receitas_mes_cat_ids = set(
+        receitas_mes_atual.filter(categoria__isnull=False).values_list('categoria_id', flat=True)
+    )
+    despesas_mes_cat_ids = set(
+        despesas_mes_atual.filter(categoria__isnull=False).values_list('categoria_id', flat=True)
+    )
+
+    atalhos_pendentes = [
+        cat for cat in categorias_lembrete
+        if (cat.tipo == 'R' and cat.id not in receitas_mes_cat_ids)
+        or (cat.tipo == 'D' and cat.id not in despesas_mes_cat_ids)
+    ]
+
+    categorias_receita_rapida = Categoria.objects.filter(
+        tipo='R', ativo=True
+    ).filter(Q(usuario=request.user) | Q(usuario__isnull=True)).order_by('nome')
+    categorias_despesa_rapida = Categoria.objects.filter(
+        tipo='D', ativo=True
+    ).filter(Q(usuario=request.user) | Q(usuario__isnull=True)).order_by('nome')
+    fornecedores_ativos = Fornecedor.objects.filter(
+        usuario=request.user, ativo=True
+    ).order_by('nome')
+
     context = {
         'total_receitas': total_receitas, 'total_despesas': total_despesas, 'balanco': balanco,
+        'atalhos_pendentes': atalhos_pendentes,
+        'categorias_receita_rapida': categorias_receita_rapida,
+        'categorias_despesa_rapida': categorias_despesa_rapida,
+        'fornecedores_ativos': fornecedores_ativos,
+        'hoje': hoje,
         'faturamento_anual': faturamento_anual, 'faturamento_ano_anterior': faturamento_ano_anterior,
         'ano_corrente': ano_corrente, 'ano_anterior': ano_anterior, 'alerta_ano_anterior': alerta_ano_anterior,
         'labels_grafico': json.dumps(labels_grafico), 'dados_receitas': json.dumps(dados_receitas),
@@ -292,6 +330,52 @@ def dashboard(request):
         'dados_balanco_json': json.dumps(dados_balanco),
     }
     return render(request, 'APP/dashboard.html', context)
+
+@login_required
+@require_POST
+def lancamento_rapido(request):
+    """Salva rapidamente uma receita ou despesa a partir dos cards de atalho do Dashboard."""
+    tipo = request.POST.get('tipo')
+    if tipo not in ('R', 'D'):
+        messages.error(request, 'Tipo de lançamento inválido.')
+        return redirect('dashboard')
+
+    valor_raw = (request.POST.get('valor') or '').strip().replace(',', '.')
+    try:
+        valor = Decimal(valor_raw)
+        if valor <= 0:
+            raise InvalidOperation
+    except (InvalidOperation, ValueError):
+        messages.error(request, 'Informe um valor válido maior que zero.')
+        return redirect('dashboard')
+
+    categoria_id = request.POST.get('categoria')
+    categoria = Categoria.objects.filter(
+        pk=categoria_id, tipo=tipo, ativo=True
+    ).filter(Q(usuario=request.user) | Q(usuario__isnull=True)).first()
+    if not categoria:
+        messages.error(request, 'Selecione uma categoria válida.')
+        return redirect('dashboard')
+
+    descricao = (request.POST.get('descricao') or '').strip() or categoria.nome
+
+    fornecedor_id = request.POST.get('fornecedor')
+    fornecedor = None
+    if fornecedor_id:
+        fornecedor = Fornecedor.objects.filter(pk=fornecedor_id, usuario=request.user).first()
+
+    modelo = Receita if tipo == 'R' else Despesa
+    modelo.objects.create(
+        descricao=descricao,
+        valor=valor,
+        data=datetime.date.today(),
+        categoria=categoria,
+        fornecedor=fornecedor,
+        usuario=request.user,
+    )
+    label = 'Receita' if tipo == 'R' else 'Despesa'
+    messages.success(request, f'{label} "{descricao}" lançada com sucesso!')
+    return redirect('dashboard')
 
 @login_required
 def confirmar_declaracao(request, ano):

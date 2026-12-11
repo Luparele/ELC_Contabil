@@ -60,6 +60,10 @@ class Categoria(models.Model):
     
     # Para categorias padrão do sistema
     is_padrao = models.BooleanField(default=False, help_text='Categoria padrão do sistema')
+    lembrete_dashboard = models.BooleanField(
+        default=False,
+        verbose_name='Deseja que apareça o lembrete no Dashboard?'
+    )
 
     def __str__(self):
         return f"{self.nome} ({self.get_tipo_display()})"

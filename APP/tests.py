@@ -1,3 +1,92 @@
+import datetime
+from decimal import Decimal
+from django.contrib.auth.models import User
 from django.test import TestCase
+from django.urls import reverse
 
-# Create your tests here.
+from APP.forms import CategoriaForm
+from APP.models import Categoria, Despesa, Fornecedor, Receita
+
+
+class AtalhosDashboardTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='tester', password='secret')
+        self.client.force_login(self.user)
+        self.fornecedor = Fornecedor.objects.create(usuario=self.user, nome='Cliente Exemplo')
+        self.cat_receita = Categoria.objects.create(
+            usuario=self.user,
+            nome='Mensalidade',
+            tipo='R',
+            lembrete_dashboard=True,
+        )
+        self.cat_despesa = Categoria.objects.create(
+            usuario=self.user,
+            nome='Internet',
+            tipo='D',
+            lembrete_dashboard=True,
+        )
+        self.cat_sem_lembrete = Categoria.objects.create(
+            usuario=self.user,
+            nome='Outros',
+            tipo='D',
+            lembrete_dashboard=False,
+        )
+
+    def test_categoria_form_sim_nao(self):
+        form = CategoriaForm(
+            data={'nome': 'Aluguel', 'tipo': 'D', 'lembrete_dashboard': 'True'}
+        )
+        self.assertTrue(form.is_valid())
+        cat = form.save()
+        self.assertTrue(cat.lembrete_dashboard)
+
+        form_nao = CategoriaForm(
+            data={'nome': 'Material', 'tipo': 'D', 'lembrete_dashboard': 'False'}
+        )
+        self.assertTrue(form_nao.is_valid())
+        cat_nao = form_nao.save()
+        self.assertFalse(cat_nao.lembrete_dashboard)
+
+    def test_cards_aparecem_somente_quando_pendentes_no_mes_corrente(self):
+        # Lançamento no mês anterior não deve suprimir o card do mês corrente
+        hoje = datetime.date.today()
+        primeiro_dia_mes = hoje.replace(day=1)
+        mes_anterior = primeiro_dia_mes - datetime.timedelta(days=1)
+        Despesa.objects.create(
+            usuario=self.user,
+            descricao='Internet',
+            valor=Decimal('100.00'),
+            data=mes_anterior,
+            categoria=self.cat_despesa,
+        )
+
+        resp = self.client.get(reverse('dashboard'))
+        self.assertEqual(resp.status_code, 200)
+        pendentes = resp.context['atalhos_pendentes']
+        self.assertIn(self.cat_receita, pendentes)
+        self.assertIn(self.cat_despesa, pendentes)
+        self.assertNotIn(self.cat_sem_lembrete, pendentes)
+
+    def test_lancamento_rapido_salva_e_oculta_card_no_mes(self):
+        resp = self.client.post(
+            reverse('lancamento_rapido'),
+            {
+                'tipo': 'R',
+                'descricao': 'Mensalidade',
+                'valor': '1500.50',
+                'categoria': self.cat_receita.id,
+                'fornecedor': self.fornecedor.id,
+            },
+        )
+        self.assertRedirects(resp, reverse('dashboard'))
+
+        receita = Receita.objects.get(usuario=self.user, categoria=self.cat_receita)
+        self.assertEqual(receita.descricao, 'Mensalidade')
+        self.assertEqual(receita.valor, Decimal('1500.50'))
+        self.assertEqual(receita.data, datetime.date.today())
+        self.assertEqual(receita.fornecedor, self.fornecedor)
+
+        resp_dash = self.client.get(reverse('dashboard'))
+        pendentes = resp_dash.context['atalhos_pendentes']
+        self.assertNotIn(self.cat_receita, pendentes)
+        self.assertIn(self.cat_despesa, pendentes)

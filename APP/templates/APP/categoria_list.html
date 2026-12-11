@@ -15,6 +15,7 @@
                     <tr>
                         <th scope="col"><i class="bi bi-card-text me-2"></i>Nome da Categoria</th>
                         <th scope="col"><i class="bi bi-bookmark-star me-2"></i>Tipo</th>
+                        <th scope="col"><i class="bi bi-bell me-2"></i>Lembrete Dashboard</th>
                         <th scope="col" class="text-end"><i class="bi bi-tools me-2"></i>Ações</th>
                     </tr>
                 </thead>
@@ -23,6 +24,13 @@
                     <tr>
                         <td>{{ categoria.nome }}</td>
                         <td>{{ categoria.get_tipo_display }}</td>
+                        <td>
+                            {% if categoria.lembrete_dashboard %}
+                                <span class="badge bg-success">Sim</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Não</span>
+                            {% endif %}
+                        </td>
                         <td class="text-end">
                             <a href="{% url 'editar_categoria' categoria.pk %}" class="btn btn-sm btn-outline-secondary" title="Editar">
                                 <i class="bi bi-pencil-square"></i>
@@ -34,7 +42,7 @@
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="3" class="text-center py-4">
+                        <td colspan="4" class="text-center py-4">
                             <i class="bi bi-info-circle me-2"></i>Nenhuma categoria cadastrada.
                         </td>
                     </tr>
