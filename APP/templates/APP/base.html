@@ -28,131 +28,263 @@
             display: inline;
         }
 
-        /* === TEMA ESCURO === */
+        /* === TEMA ESCURO (PALETA SUAVE) === */
         body.dark-mode {
-            background-color: #1a1a1a;
-            color: #e0e0e0;
+            background-color: #16191d;
+            color: #e4e7eb;
         }
         
         body.dark-mode .card {
-            background-color: #2d2d2d;
-            border-color: #404040;
-            color: #e0e0e0;
+            background-color: #21252b;
+            border-color: #343a44;
+            color: #e4e7eb;
         }
         
         body.dark-mode .card-header {
-            background-color: #363636;
-            border-bottom-color: #404040;
-            color: #e0e0e0;
+            background-color: #282d35;
+            border-bottom-color: #343a44;
+            color: #e4e7eb;
         }
         
         body.dark-mode .table {
-            color: #e0e0e0;
-            --bs-table-bg: #4a4a4a;
-            --bs-table-striped-bg: #525252;
-            --bs-table-hover-bg: #5a5a5a;
-            border-color: #666;
+            color: #e4e7eb;
+            --bs-table-bg: #21252b;
+            --bs-table-striped-bg: #262b33;
+            --bs-table-hover-bg: #2d333c;
+            border-color: #3a414c;
         }
         
         body.dark-mode .table thead {
-            background-color: #525252;
-            border-color: #666;
+            background-color: #282d35;
+            border-color: #3a414c;
         }
         
         body.dark-mode .table tbody tr {
-            border-color: #666;
+            border-color: #3a414c;
         }
         
         body.dark-mode .table td,
         body.dark-mode .table th {
-            border-color: #666;
+            border-color: #3a414c;
         }
         
         body.dark-mode .form-control,
         body.dark-mode .form-select {
-            background-color: #2d2d2d;
-            border-color: #404040;
-            color: #e0e0e0;
+            background-color: #1b1f24;
+            border-color: #3a414c;
+            color: #e4e7eb;
         }
         
         body.dark-mode .form-control:focus,
         body.dark-mode .form-select:focus {
-            background-color: #363636;
-            border-color: #666;
-            color: #e0e0e0;
+            background-color: #22272e;
+            border-color: #5c6b7f;
+            color: #f0f3f6;
         }
         
         body.dark-mode .btn-outline-secondary {
-            color: #e0e0e0;
-            border-color: #666;
+            color: #cfd5dd;
+            border-color: #4a5260;
         }
         
         body.dark-mode .btn-outline-secondary:hover {
-            background-color: #404040;
-            border-color: #666;
+            background-color: #343a44;
+            border-color: #5a6475;
             color: #fff;
         }
         
         body.dark-mode .border-bottom {
-            border-color: #404040 !important;
+            border-color: #343a44 !important;
         }
         
         body.dark-mode .text-muted {
-            color: #999 !important;
+            color: #aeb6c2 !important;
+        }
+
+        body.dark-mode .text-success {
+            color: #6fd19b !important;
+        }
+
+        body.dark-mode .text-danger {
+            color: #ea868f !important;
         }
         
         body.dark-mode .alert-warning {
-            background-color: #665200;
-            border-color: #997a00;
-            color: #ffecb3;
+            background-color: #332b1a;
+            border-color: #6b582c;
+            color: #ffe69c;
         }
         
         body.dark-mode .alert-danger {
-            background-color: #660000;
-            border-color: #990000;
-            color: #ffcdd2;
+            background-color: #321f22;
+            border-color: #6b343b;
+            color: #f5c2c7;
         }
         
         body.dark-mode .alert-info {
-            background-color: #003d66;
-            border-color: #005999;
-            color: #b3e5fc;
+            background-color: #1b2c38;
+            border-color: #2e5d78;
+            color: #b6e0f5;
+        }
+
+        body.dark-mode .alert .btn-close {
+            filter: invert(1) grayscale(100%) brightness(180%);
         }
         
         body.dark-mode .bg-light {
-            background-color: #2d2d2d !important;
+            background-color: #21252b !important;
+            color: #e4e7eb !important;
         }
         
         body.dark-mode .bg-success-subtle {
-            background-color: #1b4d3e !important;
+            background-color: #1c2d27 !important;
+        }
+
+        body.dark-mode .border-success {
+            border-color: #2f6f52 !important;
+        }
+
+        body.dark-mode .text-success-emphasis {
+            color: #9be0b8 !important;
         }
         
         body.dark-mode .bg-danger-subtle {
-            background-color: #5c1a1a !important;
+            background-color: #2f2023 !important;
+        }
+
+        body.dark-mode .border-danger {
+            border-color: #7a353d !important;
+        }
+
+        body.dark-mode .text-danger-emphasis {
+            color: #f2a6ad !important;
         }
         
         body.dark-mode .bg-secondary-subtle {
-            background-color: #2d2d2d !important;
+            background-color: #252930 !important;
         }
         
         body.dark-mode .bg-info-subtle {
-            background-color: #1a4d66 !important;
+            background-color: #1c2934 !important;
         }
         
         body.dark-mode .border-info {
-            border-color: #0dcaf0 !important;
+            border-color: #2d647d !important;
         }
         
         body.dark-mode .text-info-emphasis {
-            color: #6edff6 !important;
+            color: #8fd3ec !important;
         }
         
         body.dark-mode .border-secondary {
-            border-color: #666 !important;
+            border-color: #4a5260 !important;
         }
         
         body.dark-mode .text-secondary-emphasis {
-            color: #adb5bd !important;
+            color: #c6cdd6 !important;
+        }
+
+        body.dark-mode .progress {
+            background-color: #16191d !important;
+            border-color: #3a414c !important;
+        }
+
+        body.dark-mode .card.text-dark,
+        body.dark-mode .bg-light.text-dark {
+            color: #e4e7eb !important;
+        }
+
+        body.dark-mode .card-header.bg-warning {
+            background-color: #332b1a !important;
+            border-bottom-color: #6b582c !important;
+            color: #ffe69c !important;
+        }
+
+        body.dark-mode .modal-content {
+            background-color: #21252b;
+            border-color: #343a44;
+            color: #e4e7eb;
+        }
+
+        body.dark-mode .modal-header,
+        body.dark-mode .modal-footer {
+            border-color: #343a44;
+        }
+
+        body.dark-mode .modal .btn-close {
+            filter: invert(1) grayscale(100%) brightness(180%);
+        }
+
+        body.dark-mode .dropdown-menu {
+            background-color: #21252b;
+            border-color: #343a44;
+        }
+
+        body.dark-mode .dropdown-item {
+            color: #e4e7eb;
+        }
+
+        body.dark-mode .dropdown-item:hover,
+        body.dark-mode .dropdown-item:focus {
+            background-color: #2d333c;
+            color: #ffffff;
+        }
+
+        body.dark-mode .dropdown-divider {
+            border-color: #343a44;
+        }
+
+        body.dark-mode .list-group-item {
+            background-color: #21252b;
+            border-color: #343a44;
+            color: #e4e7eb;
+        }
+
+        body.dark-mode .input-group-text {
+            background-color: #282d35;
+            border-color: #3a414c;
+            color: #cfd5dd;
+        }
+
+        body.dark-mode .form-text {
+            color: #aeb6c2;
+        }
+
+        body.dark-mode hr {
+            border-color: #343a44;
+            opacity: 1;
+        }
+
+        body.dark-mode .table-light,
+        body.dark-mode .table-secondary,
+        body.dark-mode td.bg-light {
+            --bs-table-bg: #282d35;
+            --bs-table-color: #e4e7eb;
+            background-color: #282d35 !important;
+            color: #e4e7eb !important;
+        }
+
+        body.dark-mode .pagination .page-link {
+            background-color: #21252b;
+            border-color: #343a44;
+            color: #cfd5dd;
+        }
+
+        body.dark-mode .pagination .page-link:hover {
+            background-color: #2d333c;
+            color: #ffffff;
+        }
+
+        body.dark-mode .pagination .page-item.active .page-link {
+            background-color: #2d647d;
+            border-color: #3a7ca5;
+            color: #ffffff;
+        }
+
+        body.dark-mode .pagination .page-item.disabled .page-link {
+            background-color: #1b1f24;
+            border-color: #2c313a;
+            color: #6c757d;
         }
         
         /* Toggle Switch */
@@ -251,12 +383,13 @@
         }
         
         body.dark-mode .fab-menu-item {
-            background: #2d2d2d;
-            color: #e0e0e0;
+            background: #21252b;
+            color: #e4e7eb;
+            border: 1px solid #343a44;
         }
         
         body.dark-mode .fab-menu-item:hover {
-            background: #363636;
+            background: #2d333c;
             color: #fff;
         }
         
@@ -304,21 +437,22 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 {% if user.is_authenticated %}
+                {% with url_name=request.resolver_match.url_name %}
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+                        <a class="nav-link {% if url_name == 'dashboard' %}active fw-semibold{% endif %}" href="{% url 'dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'listar_lancamentos' %}"><i class="bi bi-card-list"></i> Lançamentos</a>
+                        <a class="nav-link {% if url_name == 'listar_lancamentos' %}active fw-semibold{% endif %}" href="{% url 'listar_lancamentos' %}"><i class="bi bi-card-list"></i> Lançamentos</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'relatorios' %}"><i class="bi bi-file-earmark-bar-graph"></i> Relatórios</a>
+                        <a class="nav-link {% if url_name == 'relatorios' %}active fw-semibold{% endif %}" href="{% url 'relatorios' %}"><i class="bi bi-file-earmark-bar-graph"></i> Relatórios</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'lista_fornecedores' %}"><i class="bi bi-people-fill"></i> Fornecedores</a>
+                        <a class="nav-link {% if 'fornecedor' in url_name %}active fw-semibold{% endif %}" href="{% url 'lista_fornecedores' %}"><i class="bi bi-people-fill"></i> Fornecedores</a>
                     </li>
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <a class="nav-link dropdown-toggle {% if 'receita' in url_name or 'despesa' in url_name %}active fw-semibold{% endif %}" href="#" role="button" data-bs-toggle="dropdown">
                           <i class="bi bi-plus-circle"></i> Receitas/Despesas
                         </a>
                         <ul class="dropdown-menu">
@@ -327,7 +461,7 @@
                         </ul>
                     </li>
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <a class="nav-link dropdown-toggle {% if 'perfil' in url_name or 'categoria' in url_name or 'conta' in url_name %}active fw-semibold{% endif %}" href="#" role="button" data-bs-toggle="dropdown">
                           <i class="bi bi-gear"></i> Configurações
                         </a>
                         <ul class="dropdown-menu">
@@ -341,6 +475,7 @@
                         </ul>
                     </li>
                 </ul>
+                {% endwith %}
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
                         <span class="navbar-text">

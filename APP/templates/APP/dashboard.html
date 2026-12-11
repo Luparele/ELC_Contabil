@@ -2,7 +2,7 @@
 {% load app_filters %}
 
 {% block content %}
-<div class="container-fluid" style="max-width: 900px;">
+<div class="container-fluid" style="max-width: 1140px;">
     <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
         <h1 class="h2"><i class="bi bi-speedometer2"></i> Dashboard</h1>
     </div>
@@ -389,6 +389,37 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', (event) => {
+        function getChartTheme() {
+            const isDark = document.body.classList.contains('dark-mode');
+            return {
+                textColor: isDark ? '#cfd5dd' : '#666',
+                gridColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'
+            };
+        }
+
+        function applyChartTheme() {
+            const { textColor, gridColor } = getChartTheme();
+            Chart.defaults.color = textColor;
+            Chart.defaults.borderColor = gridColor;
+            Object.values(Chart.instances || {}).forEach((chart) => {
+                if (chart.options?.plugins?.legend?.labels) {
+                    chart.options.plugins.legend.labels.color = textColor;
+                }
+                if (chart.options?.scales) {
+                    Object.values(chart.options.scales).forEach((scale) => {
+                        if (scale.ticks) scale.ticks.color = textColor;
+                        if (scale.grid) scale.grid.color = gridColor;
+                    });
+                }
+                chart.update();
+            });
+        }
+
+        applyChartTheme();
+        new MutationObserver(applyChartTheme).observe(document.body, {
+            attributes: true,
+            attributeFilter: ['class']
+        });
         
         // --- GRÁFICO DE BARRAS (Existente) ---
         const ctxEvolucao = document.getElementById('evolucaoMensalChart');
