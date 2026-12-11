@@ -14,26 +14,29 @@
         </h6>
         <div class="row align-items-start" id="atalhosAccordion">
             {% for cat in atalhos_pendentes %}
-            <div class="col-12 col-md-6 col-lg-4 mb-2">
+            <div class="col-12 col-md-6 mb-2">
                 <div class="card shadow-sm {% if cat.tipo == 'R' %}border-success{% else %}border-danger{% endif %}">
-                    <div class="card-header d-flex justify-content-between align-items-center py-2 {% if cat.tipo == 'R' %}bg-success-subtle text-success-emphasis{% else %}bg-danger-subtle text-danger-emphasis{% endif %}"
+                    <div class="card-header py-2 px-3 {% if cat.tipo == 'R' %}bg-success-subtle text-success-emphasis{% else %}bg-danger-subtle text-danger-emphasis{% endif %}"
                          role="button"
                          data-bs-toggle="collapse"
                          data-bs-target="#atalhoBody{{ cat.id }}"
                          aria-expanded="false"
                          aria-controls="atalhoBody{{ cat.id }}"
                          style="cursor: pointer;">
-                        <div class="text-truncate me-2">
-                            <div class="fw-bold text-truncate" title="{{ cat.nome }}">
+                        <div class="d-flex justify-content-between align-items-center gap-2">
+                            <span class="fw-bold">
                                 <i class="bi {% if cat.tipo == 'R' %}bi-arrow-up-circle{% else %}bi-arrow-down-circle{% endif %} me-1"></i>{{ cat.nome }}
-                            </div>
-                            <small class="opacity-75">Clique para visualizar</small>
-                        </div>
-                        <div class="d-flex align-items-center flex-shrink-0">
-                            <span class="badge {% if cat.tipo == 'R' %}bg-success{% else %}bg-danger{% endif %} me-2">
-                                {{ cat.get_tipo_display }} · {{ hoje|date:"d/m" }}
                             </span>
-                            <i class="bi bi-chevron-down"></i>
+                            <div class="d-flex align-items-center flex-shrink-0 gap-2">
+                                <span class="badge {% if cat.tipo == 'R' %}bg-success{% else %}bg-danger{% endif %}">
+                                    {{ cat.get_tipo_display }}
+                                </span>
+                                <i class="bi bi-chevron-down"></i>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-1 small opacity-75">
+                            <span><i class="bi bi-hand-index me-1"></i>Clique para visualizar</span>
+                            <span>{{ hoje|date:"d/m/Y" }}</span>
                         </div>
                     </div>
                     <div id="atalhoBody{{ cat.id }}" class="collapse" data-bs-parent="#atalhosAccordion">
